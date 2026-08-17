@@ -1,0 +1,136 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "verify_customer",
+      "description": "Verifies the caller's identity against the loan account before any debt information may be disclosed. Must be called before any mention of amount, due date, or loan status.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "claimed_name": {
+            "type": "string",
+            "description": "Name the caller gave for themselves, as heard on the call."
+          },
+          "verification_type": {
+            "type": "string",
+            "enum": ["DOB", "PAN_LAST4", "AADHAAR_LAST4"],
+            "description": "Which identifier the caller provided."
+          },
+          "verification_value": {
+            "type": "string",
+            "description": "The value provided by the caller, e.g. '1990-04-12' for DOB or '4821' for PAN last 4 digits."
+          }
+        },
+        "required": ["claimed_name", "verification_type", "verification_value"]
+      }
+    },
+    "server": { "url": "{{BASE_URL}}/webhook/verify_customer" }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_promise_to_pay",
+      "description": "Records a promise-to-pay commitment made by the customer after successful verification and negotiation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ptp_date": {
+            "type": "string",
+            "description": "Date the customer committed to pay, ISO-8601 (YYYY-MM-DD)."
+          },
+          "ptp_amount": {
+            "type": "number",
+            "description": "Amount the customer committed to pay, in INR."
+          },
+          "is_partial": {
+            "type": "boolean",
+            "description": "True if this is a partial payment commitment rather than the full overdue amount."
+          }
+        },
+        "required": ["ptp_date", "ptp_amount", "is_partial"]
+      }
+    },
+    "server": { "url": "{{BASE_URL}}/webhook/log_promise_to_pay" }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_payment_link",
+      "description": "Dispatches a payment link to the customer's registered mobile number via SMS/WhatsApp. Only call after a PTP has been logged, or if the customer asks to pay immediately.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Amount the link should be generated for, in INR."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["SMS", "WHATSAPP"],
+            "description": "Preferred delivery channel."
+          }
+        },
+        "required": ["amount", "channel"]
+      }
+    },
+    "server": { "url": "{{BASE_URL}}/webhook/send_payment_link" }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "escalate_to_agent",
+      "description": "Escalates the call/case to a human collections agent or grievance officer, for disputes or hardship cases beyond the bot's authority.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["DISPUTE", "HARDSHIP_BEYOND_AUTHORITY", "CUSTOMER_REQUESTED_HUMAN", "OTHER"],
+            "description": "Why this case is being escalated."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Free-text context a human agent will need."
+          }
+        },
+        "required": ["reason", "notes"]
+      }
+    },
+    "server": { "url": "{{BASE_URL}}/webhook/escalate_to_agent" }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_disposition",
+      "description": "Logs the final outcome of the call. Must be called exactly once, immediately before ending every call, regardless of outcome.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PTP_COLLECTED",
+              "ALREADY_PAID",
+              "DISPUTE_ESCALATED",
+              "HARDSHIP_ESCALATED",
+              "WRONG_NUMBER",
+              "CALLBACK_REQUESTED",
+              "DO_NOT_CALL",
+              "AUTH_FAILED",
+              "ABUSIVE_HANGUP",
+              "NO_INPUT",
+              "NO_RESOLUTION"
+            ],
+            "description": "Final call outcome."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Free-text summary, e.g. payment reference number for ALREADY_PAID."
+          }
+        },
+        "required": ["status", "notes"]
+      }
+    },
+    "server": { "url": "{{BASE_URL}}/webhook/mark_disposition" }
+  }
+]

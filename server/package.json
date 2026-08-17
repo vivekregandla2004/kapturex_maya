@@ -1,0 +1,26 @@
+{
+  "name": "kapture-maya-voicebot",
+  "version": "1.0.0",
+  "description": "Mock webhook server for Kapture Maya Collections Voice Bot (Vapi)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "voice-bot",
+    "collections",
+    "vapi",
+    "webhook",
+    "express"
+  ],
+  "author": "Kapture Finance",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
